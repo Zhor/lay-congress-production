@@ -241,4 +241,33 @@
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     });
   }
+
+  /* Tabs: Was macht LAY? */
+  (function () {
+    var btns = $$('.tabs__btn');
+    if (!btns.length) return;
+    function show(btn, focus) {
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) btn.focus();
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { show(b); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          var n = btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
+          show(n, true); e.preventDefault();
+        }
+      });
+    });
+    if (location.hash === '#aktionswoche') {
+      show(document.getElementById('tab-aktionswoche'));
+      document.getElementById('wasmachtlay').scrollIntoView();
+    }
+  })();
 })();
